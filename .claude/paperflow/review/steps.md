@@ -33,7 +33,7 @@ The user's words map to its parameters:
 
 | The user says | Parameters of `plan` |
 | --- | --- |
-| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the project; with no base branch (or no merge-base) the project, saying why |
+| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the last commit (`HEAD~1..HEAD`; after a merge, all the merge brought), else - one commit only - the project; with no base branch (or no merge-base) the project, saying why |
 | `project` | `-Scope project` |
 | `branch [base]` | `-Scope branch [-Base <base>]` |
 | a folder | `-Scope path -Path <folder>` |
@@ -50,8 +50,8 @@ The user's words map to its parameters:
    three ask nothing. If the project declares a SonarQube server, run `review.ps1 sonar -Kind architecture <scope>` before `plan`
    ("SonarQube", below). Run `review.ps1 plan -Kind <kind>` with the parameters. Show its output to the user as it is: the
    scope and why, one line per lane with its state, files, agents and tokens, the verify readers, who reads, the total.
-2. **Stop at the estimate.** Unless the last line says `approved: lanes may start` (`--yes`, or nothing but static analysis
-   runs), stop and ask one question: start these lanes, change them (the lane question again, or a narrower scope), or static
+2. **Stop at the estimate.** Unless the last line says `approved: lanes may start` (`--yes`, nothing but static analysis
+   runs, or `lanes run: A alone`: you read a small scope yourself), stop and ask one question: start these lanes, change them (the lane question again, or a narrower scope), or static
    only? A different choice is a new `plan`. Only after the user agreed, run `review.ps1 approve -Run <run>`. Until then
    `review.ps1 files` refuses (exit 4) - no lane gets a file list.
 3. **Static lane.** `review.ps1 static -Run <run>` builds the project with the analyzers plugged in (see "Static", below).
@@ -186,7 +186,7 @@ leaves it out by saying `--skip static`.
    estimate is the next stop. Then step 1 runs the `plan:` line.
 
 No question when the owner's words already set the lanes (`--only`, `--skip`, `--static-only`, `--all`), with `--yes` (a
-run nobody answers: every lane that applies), when `ask:` says `none` (one reading lane applies: plan it), or when `lanes`
+run nobody answers: every lane that applies), when `lanes` says `lanes run: A alone` (plan every lane), when `ask:` says `none` (one reading lane applies: plan it), or when `lanes`
 exits 5.
 
 ## An external repository (read only)

@@ -18,7 +18,7 @@ plugin, under its `kit:` folder) with `-Kind bugs`. Scope words are those of `/r
 
 | The user says | Parameters of `plan` |
 | --- | --- |
-| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the project |
+| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the last commit; a one-commit repository: the project |
 | `project` / `branch [base]` / a folder / files | `-Scope project` / `-Scope branch [-Base <base>]` / `-Scope path -Path <folder>` / `-Scope files -Files <file>,<file>` |
 | `--skip static` / `--yes` | `-Skip static` / `-Yes` |
 | `--repo <path> --out <folder>` | `-Repo <path> -Out <folder>` on every command |

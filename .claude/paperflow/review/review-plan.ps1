@@ -273,11 +273,11 @@ function Select-PaperReviewScope {
     <#
     .SYNOPSIS
     Which scope a run reviews and why (table C): asked for (project, branch, a folder, a few files), or by default the
-    branch when it is ahead of its base or has uncommitted work, else the whole project. Error is set when the request
-    cannot be served.
+    branch when it is ahead of its base or has uncommitted work, else the last commit (Base HEAD~1), else the whole
+    project. Error is set when the request cannot be served.
     #>
-    param([string] $Requested, [string] $Path, [string] $Base, [string] $CurrentBranch, [string] $BaseBranch, [string] $BaseError, [int] $Ahead, [int] $Dirty, [switch] $External, [string[]] $Files = @())
-    $new = { param($mode, $label, $reason, $folder, $err) [pscustomobject]@{ Mode = $mode; Label = $label; Reason = $reason; Folder = $folder; Error = $err } }
+    param([string] $Requested, [string] $Path, [string] $Base, [string] $CurrentBranch, [string] $BaseBranch, [string] $BaseError, [int] $Ahead, [int] $Dirty, [switch] $External, [string[]] $Files = @(), [string] $LastCommit = '')
+    $new = { param($mode, $label, $reason, $folder, $err, $from = '') [pscustomobject]@{ Mode = $mode; Label = $label; Reason = $reason; Folder = $folder; Error = $err; Base = $from } }
     $req = "$Requested".ToLowerInvariant()
     $fileList = @($Files | Where-Object { "$_".Trim() } | ForEach-Object { "$_".Trim().Replace('\', '/') })
     if ($fileList.Count -gt 0 -and -not $req) { $req = 'files' }
@@ -314,6 +314,8 @@ function Select-PaperReviewScope {
     if (-not $baseName) { return & $new 'project' '' 'no base branch found' '' '' }
     if ($Ahead -gt 0) { return & $new 'branch' $CurrentBranch "branch $CurrentBranch is $Ahead commit(s) ahead of $baseName" '' '' }
     if ($Dirty -gt 0) { return & $new 'branch' $CurrentBranch "$Dirty uncommitted change(s)" '' '' }
+    # LastCommit is empty when HEAD has no parent: there is nothing to compare with, so the project.
+    if ($LastCommit) { return & $new 'branch' $CurrentBranch "last commit $LastCommit (nothing ahead of $baseName, no uncommitted change)" '' '' 'HEAD~1' }
     return & $new 'project' '' "no change against $baseName" '' ''
 }
 
@@ -788,10 +790,11 @@ function Test-PaperReviewAgentLaneRuns {
     return (@($Lanes | Where-Object { $null -ne $_ -and $_.State -eq 'run' -and $script:PaperReviewLlmLanes -contains $_.Name }).Count -gt 0)
 }
 
-# A run approves itself at plan time with -Yes, or when no token-spending lane runs.
+# A run approves itself at plan time with -Yes, when the session reads a small scope alone (solo: no worker quota to
+# guard), or when no token-spending lane runs.
 function Test-PaperReviewApprovedAtPlan {
-    param($Lanes, [bool] $Yes)
-    if ($Yes) { return $true }
+    param($Lanes, [bool] $Yes, [string] $Executor = '')
+    if ($Yes -or $Executor -eq 'solo') { return $true }
     return (-not (Test-PaperReviewAgentLaneRuns -Lanes $Lanes))
 }
 

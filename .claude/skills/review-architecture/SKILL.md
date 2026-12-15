@@ -20,7 +20,7 @@ plugin, under its `kit:` folder); this page says only what is particular to this
 
 | The user says | Parameters of `lanes` and `plan` |
 | --- | --- |
-| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the project |
+| nothing | none: the branch when it is ahead of its base or has uncommitted work, else the last commit; a one-commit repository: the project |
 | `project` | `-Scope project` |
 | `branch [base]` | `-Scope branch [-Base <base>]` |
 | a folder | `-Scope path -Path <folder>` |

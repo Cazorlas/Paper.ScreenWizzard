@@ -463,7 +463,11 @@ function Select-ReviewScope {
     $baseBranch = "$($change.BaseRef)"
     $dirty = Get-PaperReviewDirtyCount -StatusLines (Invoke-PaperChangeGit -C $root status --porcelain --untracked-files=all).Lines -ReportDir $config.Report -SarifDir $config.SarifDir
 
-    $sel = Select-PaperReviewScope -Requested $Scope -Path $Path -Base $Base -CurrentBranch $branch -BaseBranch $baseBranch -BaseError "$($change.Message)" -Ahead $ahead -Dirty $dirty -Files $fileList
+    $lastCommit = ''
+    if ((Invoke-PaperChangeGit -C $root rev-parse --verify --quiet 'HEAD~1').Code -eq 0) {
+        $lastCommit = "$((Invoke-PaperChangeGit -C $root rev-parse --short=7 HEAD).Lines | Select-Object -First 1)".Trim()
+    }
+    $sel = Select-PaperReviewScope -LastCommit $lastCommit -Requested $Scope -Path $Path -Base $Base -CurrentBranch $branch -BaseBranch $baseBranch -BaseError "$($change.Message)" -Ahead $ahead -Dirty $dirty -Files $fileList
     if ($sel.Error) { Stop-Review 2 "review: $($sel.Error)" }
     return $sel
 }
@@ -488,7 +492,8 @@ function Get-ReviewScopeFiles($all, [string[]] $allPaths, $sel) {
     }
     if ($sel.Mode -eq 'branch' -and -not $external) {
         $args2 = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $paperflow 'paperflow.ps1'), 'review-files', '-Repo', $root)
-        if ($Base) { $args2 += @('-Base', $Base) }
+        $from = if ($Base) { $Base } else { $sel.Base }
+        if ($from) { $args2 += @('-Base', $from) }
         $rf = Invoke-Native $script:PowerShellExe $args2
         $parsed = ConvertFrom-PaperReviewFilesOutput -Lines $rf.Lines -ExitCode $rf.Code
         return (Resolve-PaperReviewBranchScope -ReviewFiles $parsed -Sizes (Get-ReviewSizes @($parsed.Files | ForEach-Object { $_.Path })) -Label $sel.Label)
@@ -735,7 +740,7 @@ function Invoke-ReviewPlan {
     $sel = Select-ReviewScope
     $parts = Get-ReviewPlanParts $all $allPaths $sel $Only $Skip $StaticOnly.IsPresent
     $files = @($parts.Files); $excluded = @($parts.Excluded); $estimate = $parts.Estimate; $ruleObjs = @($parts.Rules)
-    $approved = [bool] (Test-PaperReviewApprovedAtPlan -Lanes $parts.Lanes -Yes $Yes.IsPresent)
+    $approved = [bool] (Test-PaperReviewApprovedAtPlan -Lanes $parts.Lanes -Yes $Yes.IsPresent -Executor $parts.Executor.Kind)
 
     Initialize-ReviewRunsDir
     $existingRuns = @(Get-ChildItem -LiteralPath $runsDir -Directory | ForEach-Object { $_.Name })
@@ -743,7 +748,7 @@ function Invoke-ReviewPlan {
     $dir = Join-Path $runsDir $runId
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $plan = [pscustomobject]@{
-        Run = $runId; Mode = $sel.Mode; Label = $sel.Label; Reason = $sel.Reason; Folder = $sel.Folder; Base = $Base
+        Run = $runId; Mode = $sel.Mode; Label = $sel.Label; Reason = $sel.Reason; Folder = $sel.Folder; Base = $(if ($Base) { $Base } else { $sel.Base })
         StaticOnly = $StaticOnly.IsPresent; Files = $files; Excluded = $excluded; Lanes = $parts.Lanes; Batches = @($parts.Batches)
         Screens = @($parts.Screens); Estimate = $estimate; Approved = $approved; Created = (Get-Date).ToString('s')
         ScopeLines = @($parts.ScopeLines); Kind = $reviewKind
