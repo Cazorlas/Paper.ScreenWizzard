@@ -27,7 +27,7 @@ first rule that matches decides:
 | 1 | a name in `-Only`/`-Skip` is not a lane of the command | refused (exit 2) | `unknown lane 'x' (<the lanes of the command>)`, or `lane 'x' belongs to /review-y - ...` |
 | 2 | a lane is in both `-Only` and `-Skip` | refused (exit 2) | `lane 'x' is in both -Only and -Skip` |
 | 3 | static: no .csproj, .vbproj, .fsproj or .sln in the repository | not applicable | `no .NET project` |
-| 4 | static: the profile has no `build` verb | not applicable | `no build verb` |
+| 4 | static: the profile has no build verb and no review.staticAnalysis.build | not applicable | `no build verb` |
 | 4e | static, external repository: `build.command` blank, or `build.noDeploy` empty | not applicable | `no build command in review.profile.json (build.command)` / `build.noDeploy names no property - deploying is not ruled out` |
 | 5 | the lane has no file in scope | not applicable | static `no C# or VB files in scope`, ui `no UI files in scope`, the others `no code files in scope` |
 | 6 | architecture: the profile declares neither `architecture.platformFree` nor `architecture.reviewers`, and `review.lanes.architecture` is not true | not applicable | `profile declares no architecture` |

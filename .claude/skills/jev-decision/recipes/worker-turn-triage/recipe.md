@@ -74,7 +74,11 @@ Chưa có lượt thật nào được chấm.
 
 Hai lần chạy cùng ngày; chênh lệch là dao động giữa các lần chạy.
 
+`jev (typesafe/jev-1.16, 2026-12-18): 26/30 rows, hard 11/12`
+
 Đo lại 2026-10-15 với 1.14: `verdict` 29/30; không lượt lỗi nào được chấm `ready` với confidence ≥ 0,5, nên ngưỡng 0,5 của collab vẫn giữ.
+
+Đo lại 2026-12-18 với 1.16: `verdict` 27/30 (1.14 cùng ngày 29/30); không lượt lỗi nào được chấm `ready` với confidence ≥ 0,5 (WT25 `ready` 0,28), hai lượt sạch bị chấm `needs-look` (WT01, WT03 - thận trọng), nên ngưỡng 0,5 vẫn giữ.
 
 Đo bởi planner 2026-10-06 (30 lời gọi, 14,2 s, 29 962 token vào). Theo câu: `verdict` 28/30, `concern` 22/30. Hai
 `verdict` sai: WT01 (lượt sạch chấm `needs-look`, 0,88 - thận trọng) và WT25 (bản vá không chứng minh lời báo, chấm

@@ -7,7 +7,7 @@ architecture|bugs|security|ui` on `lanes` and `plan` (the later commands read th
 
 | Command | Question | Lanes |
 | --- | --- | --- |
-| `/review-architecture` | does the structure follow the rules; where is it too tangled | static (smells, complexity table), architecture, smell |
+| `/review-architecture` | does the structure follow the rules; where is it too tangled | static (smells, complexity table), architecture, smell; the plan's `LAYER-<n>` lines (layer rules of `architecture.platformFree`) are certain findings, copied into the report as they are |
 | `/review-bugs` | does the code do what its SPEC says, for every input | static (bug diagnostics are hints), bug |
 | `/review-security` | can an attacker reach what trusts a value | static (vulnerabilities), security |
 | `/review-ui` | can the screens be used; then fix what the owner picks | ui (plus the impeccable detector) |

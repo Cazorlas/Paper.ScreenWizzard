@@ -125,6 +125,8 @@ trên.
 
 `jev (typesafe/jev-1.14, 2026-10-15): 37/40 rows, hard 14/16`
 
+`jev (typesafe/jev-1.16, 2026-12-18): 39/40 rows, hard 15/16`
+
 Hai lần chạy cùng ngày; chênh lệch là dao động giữa các lần chạy.
 
 Một lần chạy qua OpenRouter trên fixture bịa, sau khi đổi biên 25 %; câu Jev không trả lời thì lấy của luật; chưa áp

@@ -51,7 +51,7 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
 }
 
 if ($DryRun) {
-    $previewModel = 'typesafe/jev-1.14'
+    $previewModel = 'typesafe/jev-1.16'
     if ($Model) { $previewModel = $Model }
     foreach ($it in $list) {
         $body = New-JevRequestBody ([string]$it.Input) $questionSet $previewModel | ConvertTo-Json -Depth 20

@@ -69,6 +69,8 @@ thật (ống gió trong shaft, cable duct, fire alarm, tên lớp tiếng Việ
 
 `jev (typesafe/jev-1.14, 2026-10-15): 36/45 rows, hard 11/15`
 
+`jev (typesafe/jev-1.16, 2026-12-18): 38/45 rows, hard 12/15`
+
 Hai lần chạy cùng ngày; chênh lệch là dao động giữa các lần chạy.
 
 Một lần chạy qua OpenRouter trên fixture bịa, sau khi đổi chữ báo cháy; câu Jev không trả lời thì lấy của luật; chưa

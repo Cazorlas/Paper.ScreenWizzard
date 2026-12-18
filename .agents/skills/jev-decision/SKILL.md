@@ -61,7 +61,7 @@ Bản ở `~/.claude/skills/jev-decision`, cài bằng `tools/collab/scripts/set
   **cả lô** ngay từ dòng đầu (`no-key`), không hỏng N lần; `4xx` khác không thử lại. Test adapter bằng
   `HttpMessageHandler` giả: chậm quá timeout, `401` ở dòng đầu, `429` rồi `200`.
 - Có hai đường, chọn bằng một policy chứ không bằng URL tự do. **OpenRouter là đường chính**: khoá
-  `OPENROUTER_API_KEY`, `https://openrouter.ai/api` + `/v1/systemone`, model `typesafe/jev-1.14`; base `/api/v1` trả 404.
+  `OPENROUTER_API_KEY`, `https://openrouter.ai/api` + `/v1/systemone`, model `typesafe/jev-1.16`; base `/api/v1` trả 404.
   TypeSafe `https://api.typesafe.ai/v1/systemone` với model `jev-1.13` chỉ khi không có khoá OpenRouter (chưa đo được với 1.14: không có khoá TypeSafe)
   (`TYPESAFE_API_KEY`).
 - **Chạy lô thì Nemotron :free trước, Jev lùi sau** (chủ dự án 2026-10-11), chỉ cho layer-map, sheet-classify,

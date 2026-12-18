@@ -87,6 +87,8 @@ Process, đồng bộ central, reflection, code bị cắt, mục đích lệch 
 
 `jev (typesafe/jev-1.14, 2026-10-15): 27/36 rows, hard 13/16`
 
+`jev (typesafe/jev-1.16, 2026-12-18): 35/36 rows, hard 16/16`
+
 Một lần chạy qua OpenRouter trên fixture bịa; câu Jev không trả lời thì lấy của luật; chưa áp luật sau Jev (a)–(d).
 Dòng khó Jev vẫn sai: CR24, CR25, CR35, CR36. Jev đúng `effect` cả 36/36 dòng; mọi chỗ sai nằm ở
 `needs_confirmation` (22/36, trong đó 10 dòng thường), nên ở bốn dòng này Jev chọn `no` dù chính nó đã chấm đúng hiệu

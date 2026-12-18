@@ -137,7 +137,7 @@ function ConvertFrom-PaperReviewProfile {
         Errors = @(); Hosts = $hosts; FeatureDocs = $featureDocs; ArchitectureDeclared = $archDeclared
         Lanes = @{}; Exclude = @(); Report = $report; VerifyCap = 10; BatchTokens = 120000; CodexBatchTokens = 160000; UiScreens = ''; UpstreamRefresh = $true
         UiDetector = $true; UiDetectorTimeoutSec = 600
-        Analyzers = $analyzers; GlobalConfig = ''; SarifDir = ''; Kinds = @{}
+        Analyzers = $analyzers; StaticBuild = ''; GlobalConfig = ''; SarifDir = ''; Kinds = @{}
         SoloTokens = $script:PaperReviewSoloTokens; ComplexityTop = $script:PaperReviewComplexityTop; ComplexityLimits = [ordered]@{}; Notes = @()
         Sonar = [pscustomobject]@{ ProjectKey = ''; Url = ''; Hotspots = 20; TimeoutSec = 600; Scanner = 'auto'; Sources = @(); Tests = @(); Exclusions = @() }
     }
@@ -231,6 +231,10 @@ function ConvertFrom-PaperReviewProfile {
                 foreach ($s in @($v.Keys)) {
                     $sv = $v[$s]
                     switch -CaseSensitive ($s) {
+                        'build' {
+                            if ($sv -isnot [string] -or $sv.Length -lt 1) { $errors += "${kn}.staticAnalysis.build: must be a non-empty string" }
+                            else { $cfg.StaticBuild = $sv }
+                        }
                         'analyzers' {
                             if ($sv -isnot [System.Collections.IDictionary]) { $errors += "${kn}.staticAnalysis.analyzers: not an object"; break }
                             foreach ($id in @($sv.Keys)) {
@@ -1803,4 +1807,29 @@ function New-PaperReviewReport {
     $where = if ($external) { "$ReportDir\$name" } else { "$ReportDir/$name" }
     $lines = @("review: report $where", "review: $($merged.Count) finding(s), $($proposals.Count) bug ledger proposal(s), $notVerified not verified")
     return [pscustomobject]@{ Name = $name; Text = $text; Lines = $lines }
+}
+
+# The layer rules are the hook's own (architecture-plan.ps1), never a copy. A kit copy without .claude/hooks (an
+# external review's kit folder) reviews without them: Get-PaperReviewLayerFindings then finds nothing.
+$script:PaperReviewLayerPlan = Join-Path $PSScriptRoot '../../hooks/architecture-plan.ps1'
+if (Test-Path -LiteralPath $script:PaperReviewLayerPlan -PathType Leaf) { . $script:PaperReviewLayerPlan }
+
+function Get-PaperReviewLayerFindings {
+    param($Files = @(), $Rules = @())
+    if (-not (Get-Command Get-PaperLayerHits -ErrorAction SilentlyContinue)) { return }
+    $hits = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($file in @($Files)) {
+        $path = "$($file.Path)".Replace('\', '/')
+        foreach ($hit in @(Get-PaperLayerHits -RelPath $path -Lines $file.Lines -Rules $Rules)) {
+            $hits.Add([pscustomobject]@{ Path = $path; Line = $hit.Line; Forbidden = $hit.Forbidden; Rule = $hit.Rule; Id = '' })
+        }
+    }
+    $hits.Sort([System.Comparison[object]]{
+        param($a, $b)
+        $order = [StringComparer]::OrdinalIgnoreCase.Compare($a.Path, $b.Path)
+        if ($order -ne 0) { return $order }
+        return ([int] $a.Line).CompareTo([int] $b.Line)
+    })
+    $n = 0
+    foreach ($hit in $hits) { $n++; $hit.Id = "LAYER-$n"; $hit }
 }

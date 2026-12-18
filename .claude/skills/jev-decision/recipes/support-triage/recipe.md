@@ -104,6 +104,8 @@ trong ticket tiền, ticket phủ định chính từ khoá, lỗi khởi độn
 
 `jev (typesafe/jev-1.14, 2026-10-15): 43/45 rows, hard 16/18`
 
+`jev (typesafe/jev-1.16, 2026-12-18): 43/45 rows, hard 16/18`
+
 Một lần chạy qua OpenRouter trên fixture bịa; câu Jev không trả lời thì lấy của luật; chưa áp luật (a)–(e). Dòng khó
 Jev vẫn sai: ST32, ST33. Theo từng câu: `queue` 45/45, `urgency` 43/45, và chỉ hai dòng sai, nên cả hai sai đúng câu
 `urgency` và hàng đợi thì đúng:

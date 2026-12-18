@@ -259,6 +259,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "build": { "description": "Build command for the static review lane instead of the build verb.", "type": "string", "minLength": 1 },
             "analyzers": {
               "description": "Analyzer package id to version or \"off\", merged over the kit defaults (Microsoft.CodeAnalysis.NetAnalyzers, Roslynator.Analyzers, SonarAnalyzer.CSharp); a new id adds an analyzer.",
               "type": "object",

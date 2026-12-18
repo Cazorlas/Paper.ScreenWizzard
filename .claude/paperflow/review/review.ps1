@@ -579,7 +579,7 @@ function Get-ReviewPlanParts($all, [string[]] $allPaths, $sel, [string[]] $OnlyL
         $lanes = Get-PaperReviewLanes -Hosts $config.Hosts -Config $config -LaneFiles $laneFiles -HasDotnetProject $hasDotnet -HasBuildVerb $b.Run -NoBuildReason $b.Reason -RuleCount $ruleObjs.Count -Only $OnlyLanes -Skip $SkipLanes -StaticOnly:$StaticOnlyRun -Kind $reviewKind
     }
     else {
-        $hasBuild = (Get-PaperVerbPlan -ProjectProfile $profileMap -Verb 'build').ExitCode -eq 0
+        $hasBuild = ($config.StaticBuild -ne '') -or (Get-PaperVerbPlan -ProjectProfile $profileMap -Verb 'build').ExitCode -eq 0
         $lanes = Get-PaperReviewLanes -Hosts $config.Hosts -Config $config -LaneFiles $laneFiles -HasDotnetProject $hasDotnet -HasBuildVerb $hasBuild -Only $OnlyLanes -Skip $SkipLanes -StaticOnly:$StaticOnlyRun -Kind $reviewKind
     }
     if ($lanes.Error) { Stop-Review 2 "review: $($lanes.Error)" }
@@ -768,6 +768,24 @@ function Invoke-ReviewPlan {
         $repoLine = $root
     }
     Write-Json (Join-Path $dir 'plan.json') $plan
+    if ($Kind -eq 'architecture' -and $null -ne $profileMap -and $profileMap['architecture'] -and @($profileMap['architecture']['platformFree']).Count -gt 0) {
+        $layerFiles = @(foreach ($file in $files) {
+            $full = Join-Path $root $file.Path
+            if ($file.Path -match '\.(cs|csproj)$' -and (Test-Path -LiteralPath $full -PathType Leaf)) {
+                @{ Path = $file.Path; Lines = [IO.File]::ReadAllLines($full) }
+            }
+        })
+        $layerHits = @(Get-PaperReviewLayerFindings -Files $layerFiles -Rules $profileMap['architecture']['platformFree'])
+        foreach ($hit in $layerHits) { Say "$($hit.Id) $($hit.Path):$($hit.Line) names $($hit.Forbidden) (platformFree $($hit.Rule))" }
+        if (-not (Get-Command Get-PaperLayerHits -ErrorAction SilentlyContinue)) { Say 'layer rules: not checked - .claude/hooks/architecture-plan.ps1 is missing' }
+        elseif ($layerHits.Count -eq 0) { Say 'layer rules: 0 hits' }
+        else {
+            $count = @($layerHits | Select-Object -ExpandProperty Path -Unique).Count
+            $hitWord = if ($layerHits.Count -eq 1) { 'hit' } else { 'hits' }
+            $fileWord = if ($count -eq 1) { 'file' } else { 'files' }
+            Say "layer rules: $($layerHits.Count) $hitWord in $count $fileWord"
+        }
+    }
     Initialize-ReviewUpstreams $plan $dir
     foreach ($line in (Format-PaperReviewEstimate -Run $runId -Mode $sel.Mode -Reason $sel.Reason -FileCount $files.Count -ExcludedCount $excluded.Count -Estimate $estimate -Approved $approved -RepoRoot $repoLine -RunDir $dir -ScopeLines @($parts.ScopeLines) -Executor $parts.Executor.Kind -ExecutorReason $parts.Executor.Reason -Collab $parts.Collab -Solo $parts.Solo)) { Say $line }
     foreach ($note in @($config.Notes)) { Say $note }
@@ -1104,7 +1122,7 @@ function Invoke-ReviewStatic {
     }
 
     # F242: a build of the same commit, the same uncommitted content, the same analyzers, configuration and build line is not made again.
-    if ($external) { $buildLine = "$($config.BuildCommand)" } else { $buildLine = "$((Get-PaperVerbPlan -ProjectProfile $profileMap -Verb 'build').Command)" }
+    if ($external) { $buildLine = "$($config.BuildCommand)" } elseif ($config.StaticBuild) { $buildLine = $config.StaticBuild } else { $buildLine = "$((Get-PaperVerbPlan -ProjectProfile $profileMap -Verb 'build').Command)" }
     $headLine = Invoke-ReviewGit -C $root rev-parse HEAD
     $head = ''
     if ($headLine.Code -eq 0 -and @($headLine.Lines).Count -gt 0) { $head = "$(@($headLine.Lines)[0])".Trim() }
@@ -1193,7 +1211,14 @@ function Invoke-ReviewStatic {
             if ($changed.Count -gt 0) { & $fail (Format-PaperReviewRepoChange -Paths $changed) @() }
         }
         else {
+            if ($config.StaticBuild) {
+                . (Join-Path $paperflow 'project-command.ps1')
+                $result = Invoke-ReviewWithEnvironment $envs { Invoke-PaperProjectCommand -Directory $root -Command $buildLine }
+                $build = [pscustomobject]@{ Code = $result.Code; Lines = @($result.Lines) }
+            }
+            else {
             $build = Invoke-ReviewWithEnvironment $envs { Invoke-Native $script:PowerShellExe @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $paperflow 'paperflow.ps1'), 'build', '-Repo', $root, '-Full') }
+            }
             $buildCode = $build.Code
             $buildLines = @($build.Lines)
             Write-Text (Join-Path $dir 'build.log') ((@($buildLines) -join "`r`n") + "`r`n")

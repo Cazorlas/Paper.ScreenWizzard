@@ -93,6 +93,8 @@ dấu. Nhãn của dòng khó: `yes` 7, `partly` 3, `no` 7.
 
 `jev (typesafe/jev-1.14, 2026-10-15): 43/43 rows, hard 17/17`
 
+`jev (typesafe/jev-1.16, 2026-12-18): 43/43 rows, hard 17/17`
+
 Một lần chạy qua OpenRouter trên fixture bịa; câu Jev không trả lời thì lấy của luật; chưa áp luật (a)–(c). Dòng khó
 Jev vẫn sai: SC42 — câu hỏi Anh về van chặn lửa cho ống hút bếp qua tường ngăn cháy, đoạn Việt nêu một yêu cầu liên
 quan (bọc ống) mà không có câu trả lời, mong đợi `partly`. Runner không in lựa chọn của từng dòng, nên lựa chọn Jev đã
