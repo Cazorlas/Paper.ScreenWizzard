@@ -175,7 +175,7 @@ def symbols_in(text, known=()):
     return found
 
 
-def structure_of(text):
+def measure_structure(text):
     lines = text.split("\n")
     heads = [i for i, l in enumerate(lines) if HEADING.match(l)]
     positions = heads or [0]
@@ -212,7 +212,7 @@ def main():
         if missing:
             stale.append((path, missing))
 
-        n, entry, gap = structure_of(text)
+        n, entry, gap = measure_structure(text)
         lengths[path] = n
         problems = []
         if entry < 2:

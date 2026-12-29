@@ -80,6 +80,12 @@ tính năng. Tầng ngoài dùng lại **đúng tên domain đó**.
 **Dữ liệu qua port là dữ liệu thuần.** Đơn vị tường minh (mm, độ) trong tên field. Không `Element`,
 `ElementId`, `Entity`, `ObjectId`, `DbContext`, `HttpContext` — adapter đổi chúng sang record trước.
 
+## Tên hàm
+
+Động từ trước, rồi tới thứ hàm trả về hay tác động, theo chuẩn của ngôn ngữ: C# `GetReferences`, Python `find_spec`,
+TypeScript `formatLine`, PowerShell `Get-StartTime`. Không đặt `NameOf`, `name_of`. Chọn động từ đúng việc (`Find`, `Read`,
+`Format`, `Build`, `Resolve`) trước khi dùng `Get`. Tên của thư viện (`IndexOf`, `nameof`) và code chép từ ngoài giữ nguyên.
+
 ## Làm theo thứ tự
 
 1. **Test của interactor trước** (lane `unit`, `[red]`), với port giả bằng dữ liệu thuần. Fake mà chữ ký

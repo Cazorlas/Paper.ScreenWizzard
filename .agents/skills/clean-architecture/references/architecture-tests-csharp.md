@@ -28,7 +28,7 @@ internal static class Repository
         .Select(m => new Project(m.Groups[1].Value, Path.GetFullPath(Path.Combine(Root, m.Groups[2].Value))))
         .ToList();
 
-    public static IEnumerable<string> ReferencesOf(Project project) => Regex
+    public static IEnumerable<string> GetReferences(Project project) => Regex
         .Matches(File.ReadAllText(project.Path), @"<ProjectReference\s+Include=""([^""]+)""")
         .Select(m => Path.GetFileNameWithoutExtension(m.Groups[1].Value.Replace('\\', '/')));
 
@@ -105,7 +105,7 @@ public void EveryReference_PointsDownward()
     foreach (var project in Repository.Projects)
     {
         if (!Layers.TryGetValue(project.Name, out var from) || from == Layer.Test) continue;
-        foreach (var name in Repository.ReferencesOf(project))
+        foreach (var name in Repository.GetReferences(project))
         {
             if (!Layers.TryGetValue(name, out var to)) continue;
             if (!Allowed[from].Contains(to)) problems.Add($"{project.Name} ({from}) references {name} ({to})");
@@ -139,7 +139,7 @@ public void NoReference_PointsUpwards()
     foreach (var project in Repository.Projects)
     {
         if (!Ranks.TryGetValue(project.Name, out int from) || from == Test) continue;
-        foreach (var name in Repository.ReferencesOf(project))
+        foreach (var name in Repository.GetReferences(project))
         {
             if (!Ranks.TryGetValue(name, out int to)) continue;
             if (to == Test) problems.Add($"{project.Name} references the test project {name}");
@@ -163,7 +163,7 @@ public void NoModule_ReferencesAnotherModule()
 {
     var problems = Repository.Projects
         .Where(p => Ranks.TryGetValue(p.Name, out int r) && r == Module)
-        .SelectMany(p => Repository.ReferencesOf(p)
+        .SelectMany(p => Repository.GetReferences(p)
             .Where(name => Ranks.TryGetValue(name, out int r) && r == Module)
             .Select(name => $"{p.Name} references the module {name}"))
         .ToArray();

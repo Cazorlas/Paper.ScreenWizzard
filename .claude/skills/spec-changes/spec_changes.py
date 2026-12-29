@@ -265,7 +265,7 @@ def section_lines(heading, note, added, changed, removed):
 # ------------------------------------------------------------------ the branch
 
 
-def spec_of(path):
+def find_spec(path):
     """The SPEC.md a changed file belongs to: itself, or the index of the part it is; None otherwise."""
     if path == "SPEC.md" or path.endswith("/SPEC.md"):
         return path
@@ -287,7 +287,7 @@ def changed_specs(base):
     def is_spec(path):
         return os.path.isfile(path) or subprocess.run(
             ["git", "cat-file", "-e", f"{base}:{path}"], capture_output=True).returncode == 0
-    return sorted({s for s in map(spec_of, tracked + untracked) if s and is_spec(s)})
+    return sorted({s for s in map(find_spec, tracked + untracked) if s and is_spec(s)})
 
 
 def parts_folder(spec_path):
