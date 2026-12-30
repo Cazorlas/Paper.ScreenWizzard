@@ -80,6 +80,29 @@ tính năng. Tầng ngoài dùng lại **đúng tên domain đó**.
 **Dữ liệu qua port là dữ liệu thuần.** Đơn vị tường minh (mm, độ) trong tên field. Không `Element`,
 `ElementId`, `Entity`, `ObjectId`, `DbContext`, `HttpContext` — adapter đổi chúng sang record trước.
 
+## Lệnh, truy vấn, và hậu tố của tên lớp
+
+Dùng khi một bề mặt (trang web, API, chat) gọi nhiều use case qua một dispatcher. Tính năng chỉ có một use case thì giữ
+Interactor, không thêm dispatcher. ADR của dự án chốt hậu tố thật; dự án chưa có thì theo bảng dưới.
+
+- **Mỗi use case là một lệnh hoặc một truy vấn**, phân loại theo tác dụng, không theo GET hay POST. Truy vấn chỉ đọc; lệnh đổi
+  model, trạng thái màn hình hay file.
+- **Một request một file, lớp xử lý nằm cùng file**, ở `<Domain>/UseCases/`. Lớp xử lý đọc từ trên xuống: đọc, quyết định, ghi.
+- **Lớp xử lý không gửi request khác.** Hai lớp cần chung thì cùng nhận một service. Việc dài trả về một operation, phần chờ nằm ngoài.
+- **Luồng và transaction của host do pipeline lo** (request mang một interface đánh dấu), không do từng lớp xử lý.
+- **Reader đọc host ra record, Domain quyết định và trả plan, Writer làm host khớp plan.** Lựa chọn nằm trong Writer là luật đặt sai chỗ.
+
+| Hậu tố | Vai |
+|---|---|
+| `…Command`, `…Query` trong `UseCases/` | request, bắt đầu bằng động từ: `SelectWallCommand`, `GetSnapshotQuery` |
+| `<Tên>Handler` | xử lý request đó: `SelectWallHandler` |
+| `…Controller` / `…View` | endpoint mỏng, mỗi cái một dòng gửi / câu trả lời cho trang |
+| `…Policy`, `…Rule` | một luật tách riêng |
+| `I…Reader`, `I…Writer`, `I…Store` | port đọc, port ghi host, port file hay cài đặt |
+
+Field và tham số tên theo kiểu của nó: `IWallReader` là `_wallReader`, không phải `_walls`. Không đặt tên mới kết thúc bằng `Helper`,
+`Util`, `Manager`, `Data`, `Info`. Code cũ đổi khi có task chạm tới; test kiến trúc giữ các luật này bằng danh sách nợ có tên.
+
 ## Tên hàm
 
 Động từ trước, rồi tới thứ hàm trả về hay tác động, theo chuẩn của ngôn ngữ: C# `GetReferences`, Python `find_spec`,

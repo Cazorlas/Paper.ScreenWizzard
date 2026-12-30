@@ -1,6 +1,6 @@
 {
-  "version": "1.51.10",
-  "payloadHash": "6e220098ff958a21e9a2917d933e559779749c3b0841e2316ee09dc98cd57d02",
+  "version": "1.51.11",
+  "payloadHash": "8d482d6d45192d76fd03ded59e1ca6e8dbc5f1e0389ad4a195bbdb66ca77d64d",
   "hosts": ["desktop", "ai"],
   "files": {
     ".agents/skills/accessibility-review/LICENSE": "a6946284993aeec75c7d75906064b66210c46051e562077efb30eb6dcfe72e26",
@@ -12,7 +12,7 @@
     ".agents/skills/check-code-map/check_code_map.py": "cd0393f958f5f8663173b500e21c3ffc9756e84395e76291f0cad037aa5268b9",
     ".agents/skills/check-spec/SKILL.md": "b7971adfb67da53edd469a3c4ef35bb4957103928d8a1d918f5d1cf4096c0d58",
     ".agents/skills/check-spec/check_spec.py": "eaaffc8b1ab92bec9f871bdb4de04fecf4b743b230a27ee4dab2c6344fa762b2",
-    ".agents/skills/clean-architecture/SKILL.md": "9c612f4ebc581bdddeb352ea9b26ee49583a2030d40fb8cbf15ccc71dd8ba4ad",
+    ".agents/skills/clean-architecture/SKILL.md": "3de3d265e2be72e67fec0b3be1d66e65c179616b02b12681ee18985a70e5c9cd",
     ".agents/skills/clean-architecture/references/architecture-tests-csharp.md": "77fdfb4f76072dc507965d7869880c70c807b51fcf6890f145fd918effe75ad5",
     ".agents/skills/clean-architecture/references/patterns.md": "bed6630ab55fbf5b751c768e40c63fdd2d4e4528294567e7eced733c28967964",
     ".agents/skills/code-map/SKILL.md": "fc4f54bd7cec603ff6e2795ff9b9675508e21ef17eec97098241e727a4687e3f",
@@ -346,7 +346,7 @@
     ".claude/skills/check-code-map/check_code_map.py": "cd0393f958f5f8663173b500e21c3ffc9756e84395e76291f0cad037aa5268b9",
     ".claude/skills/check-spec/SKILL.md": "b7971adfb67da53edd469a3c4ef35bb4957103928d8a1d918f5d1cf4096c0d58",
     ".claude/skills/check-spec/check_spec.py": "eaaffc8b1ab92bec9f871bdb4de04fecf4b743b230a27ee4dab2c6344fa762b2",
-    ".claude/skills/clean-architecture/SKILL.md": "9c612f4ebc581bdddeb352ea9b26ee49583a2030d40fb8cbf15ccc71dd8ba4ad",
+    ".claude/skills/clean-architecture/SKILL.md": "3de3d265e2be72e67fec0b3be1d66e65c179616b02b12681ee18985a70e5c9cd",
     ".claude/skills/clean-architecture/references/architecture-tests-csharp.md": "77fdfb4f76072dc507965d7869880c70c807b51fcf6890f145fd918effe75ad5",
     ".claude/skills/clean-architecture/references/patterns.md": "bed6630ab55fbf5b751c768e40c63fdd2d4e4528294567e7eced733c28967964",
     ".claude/skills/code-map/SKILL.md": "fc4f54bd7cec603ff6e2795ff9b9675508e21ef17eec97098241e727a4687e3f",
